@@ -1,0 +1,17 @@
+# Discord Bot Configuration
+DISCORD_TOKEN=Your_Bot_Token
+CLIENT_ID=Bot_Client_id
+
+# CloudAuth API Configuration
+API_BASE_URL=https://cloudauthx.xyz/api
+API_KEY=Your_Api_Key
+
+# Application Settings (for creating app-specific users)
+APP_ID=Your_App_ID
+APP_NAME=Your_App_Name
+APP_KEY=Your_App_Key
+APP_SECRET=Your_App_Secret
+
+# Bot Settings
+OWNER_ID=Your_Discord_ID
+ALLOWED_ROLE_ID=Discord_Role_ID
