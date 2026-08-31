@@ -16,6 +16,18 @@ module.exports = {
                         .setRequired(true)))
         .addSubcommand(subcommand =>
             subcommand
+                .setName('login')
+                .setDescription('Login to view your account and variables')
+                .addStringOption(option =>
+                    option.setName('username')
+                        .setDescription('Your username')
+                        .setRequired(true))
+                .addStringOption(option =>
+                    option.setName('password')
+                        .setDescription('Your password')
+                        .setRequired(true)))
+        .addSubcommand(subcommand =>
+            subcommand
                 .setName('delete')
                 .setDescription('Delete a user')
                 .addStringOption(option =>
@@ -86,6 +98,48 @@ module.exports = {
                     await interaction.editReply({ embeds: [embed] });
                 } else {
                     throw new Error('User not found');
+                }
+            } else if (subcommand === 'login') {
+                const password = interaction.options.getString('password');
+                const result = await api.loginUser(username, password);
+
+                if (result.success && result.data) {
+                    const user = result.data;
+                    const fields = [
+                        { name: '👤 Username', value: `\`${user.username}\``, inline: true },
+                        { name: '📧 Email', value: user.email || 'Not set', inline: true },
+                        { name: '🔑 License', value: user.license_key ? `\`${user.license_key}\`` : 'N/A', inline: true },
+                        { name: '📅 Expires', value: user.expires_at || 'Never', inline: true },
+                    ];
+
+                    // Add global variables if present
+                    if (user.global_variables && Object.keys(user.global_variables).length > 0) {
+                        let varText = '';
+                        for (const [key, value] of Object.entries(user.global_variables)) {
+                            varText += `${key} = ${value}\n`;
+                        }
+                        fields.push({ name: '🌍 Global Variables', value: varText.trim() || 'None', inline: false });
+                    }
+
+                    // Add user variables if present
+                    if (user.user_variables && Object.keys(user.user_variables).length > 0) {
+                        let varText = '';
+                        for (const [key, value] of Object.entries(user.user_variables)) {
+                            varText += `${key} = ${value}\n`;
+                        }
+                        fields.push({ name: '👤 User Variables', value: varText.trim() || 'None', inline: false });
+                    }
+
+                    const embed = new EmbedBuilder()
+                        .setColor(config.colors.success)
+                        .setTitle(`${config.emojis.success} Login Successful`)
+                        .addFields(fields)
+                        .setFooter({ text: 'CloudAuth Bot' })
+                        .setTimestamp();
+
+                    await interaction.editReply({ embeds: [embed] });
+                } else {
+                    throw new Error(result.message || 'Login failed');
                 }
             } else if (subcommand === 'delete') {
                 const result = await api.deleteUser(username);
