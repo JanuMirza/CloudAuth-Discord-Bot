@@ -13,7 +13,6 @@ module.exports = {
     api: {
         baseUrl: process.env.API_BASE_URL || 'https://cloudauthx.xyz/api',
         apiKey: process.env.API_KEY,
-        appId: process.env.APP_ID,
         appName: process.env.APP_NAME,
         appKey: process.env.APP_KEY,
         appSecret: process.env.APP_SECRET
