@@ -5,64 +5,45 @@ class CloudAuthAPI {
     constructor() {
         this.baseUrl = config.api.baseUrl;
         this.apiKey = config.api.apiKey;
-        this.appId = config.api.appId;
         this.appKey = config.api.appKey;
         this.appSecret = config.api.appSecret;
     }
 
     /**
-     * Register a new user (creates a license key that user activates later)
+     * Register a new user
      */
-    async registerUser(username, password, email = '', expiryDays = 30, hwid = 'DISCORD_BOT') {
-        try {
-            // Create a license key for the user to register with
-            const response = await axios.post(`${this.baseUrl}/license/create.php`, {
-                app_key: this.appKey,
-                app_secret: this.appSecret,
-                expiry_days: expiryDays,
-                note: `User: ${username} | Email: ${email}`
-            });
-            return response.data;
-        } catch (error) {
-            throw new Error(error.response?.data?.message || 'Failed to create license');
-        }
-    }
-
-    /**
-     * Create a user account directly with username and password
-     */
-    async createUserAccount(username, email, password, plan = 'free', expiryDays = 30) {
+    async registerUser(username, password, email = '', hwid = 'DISCORD_BOT') {
         try {
             const response = await axios.post(`${this.baseUrl}/auth/register.php`, {
+                app_key: this.appKey,
+                app_secret: this.appSecret,
                 username: username,
-                email: email,
                 password: password,
-                plan: plan,
-                auto_verify: true,
-                expiry_days: expiryDays
+                email: email,
+                hwid: hwid
             });
             return response.data;
         } catch (error) {
-            throw new Error(error.response?.data?.message || 'Failed to create user account');
+            throw new Error(error.response?.data?.message || 'Failed to register user');
         }
     }
 
     /**
-     * Create an app-specific user (within an application)
+     * Login a user and get variables
      */
-    async createAppUser(username, password, email = '', expiryDays = 30) {
+    async loginUser(username, password, hwid = 'DISCORD_BOT') {
         try {
-            const response = await axios.post(`${this.baseUrl}/user/create.php`, {
-                api_key: this.apiKey,
-                app_id: this.appId,
+            const response = await axios.post(`${this.baseUrl}/license/login-secure.php`, {
+                app_name: config.api.appName,
+                app_key: this.appKey,
+                app_secret: this.appSecret,
                 username: username,
                 password: password,
-                email: email,
-                expiry_days: expiryDays
+                hwid: hwid
             });
             return response.data;
         } catch (error) {
-            throw new Error(error.response?.data?.message || 'Failed to create app user');
+            throw new Error(error.response?.data?.message || 'Failed to login');
         }
     }
 
